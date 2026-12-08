@@ -1,4 +1,4 @@
-""" configs.py """
+"""configs.py"""
 
 from pytconf import Config, ParamCreator
 
@@ -7,6 +7,7 @@ class ConfigAuth(Config):
     """
     Configuration parameters for doing the authentication to google
     """
+
     force = ParamCreator.create_bool(
         help_string="Should we force creation of a new auth token",
         default=False,
@@ -29,6 +30,7 @@ class ConfigRequest(Config):
     """
     Configuration of the specific request
     """
+
     scopes = ParamCreator.create_list_str(
         help_string="List of security scopes requested",
         default=[],

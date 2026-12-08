@@ -1,4 +1,4 @@
-""" auth.py """
+"""auth.py"""
 
 import importlib
 import json
@@ -22,7 +22,7 @@ PASS_TIMEOUT_SECONDS = 120
 
 
 def _pass_entry(kind: str) -> str | None:
-    """ the pass(1) entry name for this project and kind, or None when no project is set """
+    """the pass(1) entry name for this project and kind, or None when no project is set"""
     project: str | None = ConfigRequest.gcp_project
     if not project:
         return None
@@ -42,7 +42,7 @@ def _pass_show(entry: str) -> str | None:
             check=False,
             timeout=PASS_TIMEOUT_SECONDS,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return None
     if result.returncode != 0:
         return None
@@ -50,7 +50,7 @@ def _pass_show(entry: str) -> str | None:
 
 
 def _pass_show_json(entry: str) -> dict[str, Any] | None:
-    """ a pass(1) entry parsed as a JSON object, or None when absent or not one """
+    """a pass(1) entry parsed as a JSON object, or None when absent or not one"""
     content = _pass_show(entry)
     if content is None:
         return None
@@ -66,7 +66,7 @@ def _pass_show_json(entry: str) -> dict[str, Any] | None:
 
 
 def _pass_insert(entry: str, content: str) -> bool:
-    """ overwrite a pass(1) entry, content on stdin so it never reaches argv or disk """
+    """overwrite a pass(1) entry, content on stdin so it never reaches argv or disk"""
     try:
         result = subprocess.run(
             ["pass", "insert", "-m", "-f", entry],
@@ -76,13 +76,13 @@ def _pass_insert(entry: str, content: str) -> bool:
             check=False,
             timeout=PASS_TIMEOUT_SECONDS,
         )
-    except (OSError, subprocess.SubprocessError):
+    except OSError, subprocess.SubprocessError:
         return False
     return result.returncode == 0
 
 
 def get_pass_client_config() -> dict[str, Any] | None:
-    """ the OAuth client config from gcp/[gcp_project]/oauth-client, or None """
+    """the OAuth client config from gcp/[gcp_project]/oauth-client, or None"""
     entry = _pass_entry("oauth-client")
     if entry is None:
         return None
@@ -108,12 +108,13 @@ def _token_to_pass(entry: str, credentials: Credentials) -> None:
         logging.getLogger(LOGGER_NAME).debug("stored token in pass entry [%s]", entry)
     else:
         logging.getLogger(LOGGER_NAME).warning(
-            "could not store the token in pass entry [%s]; you will have to authorize again next time", entry,
+            "could not store the token in pass entry [%s]; you will have to authorize again next time",
+            entry,
         )
 
 
 def _credentials_from_info(info: dict[str, Any], scopes: list[str]) -> Credentials | None:
-    """ credentials from a stored authorized-user dict, or None when it does not cover the scopes """
+    """credentials from a stored authorized-user dict, or None when it does not cover the scopes"""
     stored_scopes = info.get("scopes")
     if not isinstance(stored_scopes, list) or not set(scopes) <= set(stored_scopes):
         return None
@@ -158,13 +159,11 @@ def get_client_secret() -> str:
         if os.path.isfile(packaged):
             return packaged
 
-    raise FileNotFoundError(
-        f"no client_secret.json for {app_name}: looked in {config_path} and {packaged}"
-    )
+    raise FileNotFoundError(f"no client_secret.json for {app_name}: looked in {config_path} and {packaged}")
 
 
 def get_token_filename() -> str:
-    """ the pickle that caches the tokens for the scopes in ConfigRequest """
+    """the pickle that caches the tokens for the scopes in ConfigRequest"""
     md5_of_scopes = str_list_md5(ConfigRequest.scopes)
     return os.path.expanduser(f"~/.config/google_tokens/token-{md5_of_scopes}.pickle")
 
@@ -190,7 +189,9 @@ def check_token() -> None:
             stored_refresh_token = info.get("refresh_token")
             credentials = _credentials_from_info(info, ConfigRequest.scopes)
             if credentials is None:
-                print(f"Token: INVALID (pass entry {token_entry} does not cover the scopes). Run 'auth --force'.", file=sys.stderr)
+                print(
+                    f"Token: INVALID (pass entry {token_entry} does not cover the scopes). Run 'auth --force'.", file=sys.stderr
+                )
                 sys.exit(1)
     if credentials is None:
         token_filename = get_token_filename()
@@ -218,7 +219,7 @@ def check_token() -> None:
 
 
 def _authorize(client_config: dict[str, Any] | None) -> Credentials:
-    """ run the interactive flow, from the pass client config when we have one, else from the files """
+    """run the interactive flow, from the pass client config when we have one, else from the files"""
     scopes: list[str] = ConfigRequest.scopes
     logger = logging.getLogger(LOGGER_NAME)
     if client_config is not None:
@@ -238,7 +239,9 @@ def _authorize(client_config: dict[str, Any] | None) -> Credentials:
     return new_credentials
 
 
-def _get_credentials_pass(token_entry: str, token_info: dict[str, Any] | None, client_config: dict[str, Any] | None) -> Credentials:
+def _get_credentials_pass(
+    token_entry: str, token_info: dict[str, Any] | None, client_config: dict[str, Any] | None
+) -> Credentials:
     """
     Credentials kept in pass. Access tokens are refreshed in memory only; pass is
     written after a fresh authorization or when the refresh token itself changed.
@@ -264,8 +267,7 @@ def _get_credentials_pass(token_entry: str, token_info: dict[str, Any] | None, c
     return credentials
 
 
-def get_credentials(
-) -> Credentials:
+def get_credentials() -> Credentials:
     """
     Credentials for ConfigRequest.scopes.
 

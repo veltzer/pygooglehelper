@@ -28,7 +28,7 @@ def _token_info(scopes: list[str]) -> dict[str, Any]:
 
 
 class FakePass:
-    """ an in-memory pass store """
+    """an in-memory pass store"""
 
     def __init__(self, entries: dict[str, str]) -> None:
         self.entries = entries
@@ -104,9 +104,14 @@ def test_changed_refresh_token_is_written_without_access_token(store: FakePass, 
 def test_missing_token_authorizes_and_stores_in_pass(store: FakePass, monkeypatch: pytest.MonkeyPatch) -> None:
     store.entries["gcp/proj/oauth-client"] = json.dumps(CLIENT)
     fresh = Credentials(
-        token="access", refresh_token="r9", client_id="id", client_secret="s",
-        token_uri="https://oauth2.googleapis.com/token", scopes=SCOPES,
+        token="access",
+        refresh_token="r9",
+        client_id="id",
+        client_secret="s",
+        token_uri="https://oauth2.googleapis.com/token",
+        scopes=SCOPES,
     )
+
     def authorize(client_config: dict[str, Any]) -> Credentials | None:
         return fresh if client_config == CLIENT else None
 
@@ -121,8 +126,12 @@ def test_scopes_not_covered_reauthorizes(store: FakePass, monkeypatch: pytest.Mo
     store.entries["gcp/proj/oauth-client"] = json.dumps(CLIENT)
     store.entries["gcp/proj/token"] = json.dumps(_token_info(["https://www.googleapis.com/auth/other"]))
     fresh = Credentials(
-        token="access", refresh_token="r9", client_id="id", client_secret="s",
-        token_uri="https://oauth2.googleapis.com/token", scopes=SCOPES,
+        token="access",
+        refresh_token="r9",
+        client_id="id",
+        client_secret="s",
+        token_uri="https://oauth2.googleapis.com/token",
+        scopes=SCOPES,
     )
     monkeypatch.setattr(auth, "_authorize", Mock(return_value=fresh))
     assert auth.get_credentials() is fresh

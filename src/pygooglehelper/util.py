@@ -1,4 +1,4 @@
-""" util.py """
+"""util.py"""
 
 import hashlib
 import os

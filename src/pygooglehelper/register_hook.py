@@ -1,4 +1,4 @@
-""" register_hook.py """
+"""register_hook.py"""
 
 from pytconf import register_function
 
